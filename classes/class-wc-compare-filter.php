@@ -142,7 +142,7 @@ class Hook_Filter
 			}
 
 			$product_id = $product->get_id();
-			if ( $post && ($post->post_type == 'product' || $post->post_type == 'product_variation') && Functions::check_product_activate_compare($product_id) && Functions::check_product_have_cat($product_id)) {
+			if ( $post && ($post->post_type == 'product' || $post->post_type == 'product_variation') && Functions::is_viewable_product($product_id) && Functions::check_product_activate_compare($product_id) && Functions::check_product_have_cat($product_id)) {
 				$compare_grid_view_custom_class = '';
 				$compare_grid_view_text = __('Compare This', 'woocommerce-compare-products' );
 				$compare_grid_view_class = 'woo_bt_compare_this_button';
@@ -169,7 +169,7 @@ class Hook_Filter
 		}
 
 			$product_id = $product->get_id();
-			if (($post->post_type == 'product' || $post->post_type == 'product_variation') && Functions::check_product_activate_compare($product_id) && Functions::check_product_have_cat($product_id)) {
+			if (($post->post_type == 'product' || $post->post_type == 'product_variation') && Functions::is_viewable_product($product_id) && Functions::check_product_activate_compare($product_id) && Functions::check_product_have_cat($product_id)) {
 				$compare_grid_view_custom_class = '';
 				$compare_grid_view_text = __('Compare This', 'woocommerce-compare-products' );
 				$compare_grid_view_class = 'woo_bt_compare_this_button';
@@ -315,7 +315,7 @@ class Hook_Filter
 
 		$post_type = get_post_type($product_id);
 		$html = '';
-		if (($post_type == 'product' || $post_type == 'product_variation') && Functions::check_product_activate_compare($product_id) && Functions::check_product_have_cat($product_id)) {
+		if (($post_type == 'product' || $post_type == 'product_variation') && Functions::is_viewable_product($product_id) && Functions::check_product_activate_compare($product_id) && Functions::check_product_have_cat($product_id)) {
 			
 			$widget_compare_popup_view_button = '';
 			if ( $woo_compare_comparison_page_global_settings['open_compare_type'] != 'new_page' ) $widget_compare_popup_view_button = 'woo_bt_view_compare_popup';
@@ -360,7 +360,7 @@ class Hook_Filter
 	public static function show_compare_fields($product_id='', $use_wootheme_style=true) {
 		$product_id = self::get_current_product_id( $product_id );
 
-		if ( empty( $product_id ) ) return '';
+		if ( empty( $product_id ) || ! Functions::is_viewable_product( $product_id ) ) return '';
 
 		global $woo_compare_comparison_page_global_settings;
 
@@ -369,7 +369,7 @@ class Hook_Filter
 		if (is_array($variations_list) && count($variations_list) > 0) {
 			foreach ($variations_list as $variation_id) {
 				if (Functions::check_product_activate_compare($variation_id) && Functions::check_product_have_cat($variation_id)) {
-					$compare_category = get_post_meta( $variation_id, '_woo_compare_category', true );
+					$compare_category = absint( get_post_meta( $variation_id, '_woo_compare_category', true ) );
 					$compare_fields = Data\Categories_Fields::get_results("cat_id='".$compare_category."'", 'cf.field_order ASC');
 					if (is_array($compare_fields) && count($compare_fields)>0) {
 						$html .= '<div class="compare_product_variation"><h2>'.Functions::get_variation_name($variation_id).'</h2></div>';
@@ -380,10 +380,12 @@ class Hook_Filter
 						$fixed_width = ' width="60%"';
 						foreach ($compare_fields as $field_data) {
 							$field_value = get_post_meta( $variation_id, '_woo_compare_'.$field_data->field_key, true );
-							if (is_serialized($field_value)) $field_value = maybe_unserialize($field_value);
+							if (is_serialized($field_value)) $field_value = @unserialize( trim( $field_value ), array( 'allowed_classes' => false ) );
+							if ( is_object( $field_value ) ) $field_value = '';
 							if (is_array($field_value) && count($field_value) > 0) $field_value = implode(', ', $field_value);
-							elseif (is_array($field_value) && count($field_value) < 0) $field_value = $woo_compare_comparison_page_global_settings['empty_text'];
-							if (trim($field_value) == '') $field_value = $woo_compare_comparison_page_global_settings['empty_text'];
+							elseif (is_array($field_value) && count($field_value) < 1) $field_value = $woo_compare_comparison_page_global_settings['empty_text'] ?? '';
+							$field_value = wp_kses_post( $field_value );
+							if (trim($field_value) == '') $field_value = $woo_compare_comparison_page_global_settings['empty_text'] ?? '';
 							$field_unit = '';
 							if (trim($field_data->field_unit) != '') $field_unit = ' <span class="compare_featured_unit">('.trim(stripslashes($field_data->field_unit)).')</span>';
 							if ($use_wootheme_style) 
@@ -400,7 +402,7 @@ class Hook_Filter
 				}
 			}
 		}elseif (Functions::check_product_activate_compare($product_id) && Functions::check_product_have_cat($product_id)) {
-			$compare_category = get_post_meta( $product_id, '_woo_compare_category', true );
+			$compare_category = absint( get_post_meta( $product_id, '_woo_compare_category', true ) );
 			$compare_fields = Data\Categories_Fields::get_results("cat_id='".$compare_category."'", 'cf.field_order ASC');
 			if (is_array($compare_fields) && count($compare_fields)>0) {
 				if ($use_wootheme_style) 
@@ -410,10 +412,12 @@ class Hook_Filter
 				$fixed_width = ' width="60%"';
 				foreach ($compare_fields as $field_data) {
 					$field_value = get_post_meta( $product_id, '_woo_compare_'.$field_data->field_key, true );
-					if (is_serialized($field_value)) $field_value = maybe_unserialize($field_value);
+					if (is_serialized($field_value)) $field_value = @unserialize( trim( $field_value ), array( 'allowed_classes' => false ) );
+					if ( is_object( $field_value ) ) $field_value = '';
 					if (is_array($field_value) && count($field_value) > 0) $field_value = implode(', ', $field_value);
-					elseif (is_array($field_value) && count($field_value) < 0) $field_value = $woo_compare_comparison_page_global_settings['empty_text'];
-					if (trim($field_value) == '') $field_value = $woo_compare_comparison_page_global_settings['empty_text'];
+					elseif (is_array($field_value) && count($field_value) < 1) $field_value = $woo_compare_comparison_page_global_settings['empty_text'] ?? '';
+					$field_value = wp_kses_post( $field_value );
+					if (trim($field_value) == '') $field_value = $woo_compare_comparison_page_global_settings['empty_text'] ?? '';
 					$field_unit = '';
 					if (trim($field_data->field_unit) != '') $field_unit = ' <span class="compare_featured_unit">('.trim(stripslashes($field_data->field_unit)).')</span>';
 					if ($use_wootheme_style) 
@@ -773,7 +777,7 @@ class Hook_Filter
 		if (is_array($variations_list) && count($variations_list) > 0) {
 			foreach ($variations_list as $variation_id) {
 				if (Functions::check_product_activate_compare($variation_id) && Functions::check_product_have_cat($variation_id)) {
-					$compare_category = get_post_meta( $variation_id, '_woo_compare_category', true );
+					$compare_category = absint( get_post_meta( $variation_id, '_woo_compare_category', true ) );
 					$compare_fields = Data\Categories_Fields::get_results("cat_id='".$compare_category."'", 'cf.field_order ASC');
 					if (is_array($compare_fields) && count($compare_fields)>0) {
 						$show_compare_featured_tab = true;
@@ -782,7 +786,7 @@ class Hook_Filter
 				}
 			}
 		}elseif (Functions::check_product_activate_compare($product_id) && Functions::check_product_have_cat($product_id)) {
-			$compare_category = get_post_meta( $product_id, '_woo_compare_category', true );
+			$compare_category = absint( get_post_meta( $product_id, '_woo_compare_category', true ) );
 			$compare_fields = Data\Categories_Fields::get_results("cat_id='".$compare_category."'", 'cf.field_order ASC');
 			if (is_array($compare_fields) && count($compare_fields)>0) {
 				$show_compare_featured_tab = true;
@@ -829,16 +833,17 @@ class Hook_Filter
 	}
 	
 	public static function auto_create_compare_category($term_id) {
+		global $wpdb;
 		$term = get_term( $term_id, 'product_cat' );
-		$check_existed = Data\Categories::get_count("category_name='".trim($term->name)."'");
+		$check_existed = Data\Categories::get_count( $wpdb->prepare( "category_name = %s", trim($term->name) ) );
 		if ($check_existed < 1 ) {
 			Data\Categories::insert_row(array('category_name' => trim(addslashes($term->name))));
 		}
 	}
 	
 	public static function auto_create_compare_feature() {
-		if (isset($_POST['add_new_attribute']) && $_POST['add_new_attribute']) {
-			//check_admin_referer( 'woocommerce-add-new_attribute' );
+		if (isset($_POST['add_new_attribute']) && $_POST['add_new_attribute'] && current_user_can( 'manage_product_terms' )
+			&& isset($_POST['_wpnonce']) && wp_verify_nonce( $_POST['_wpnonce'], 'woocommerce-add-new_attribute' )) {
 			$attribute_name = (string) sanitize_title($_POST['attribute_name']);
 			$attribute_type = (string) sanitize_text_field( $_POST['attribute_type'] );
 			$attribute_label = (string) sanitize_text_field( $_POST['attribute_label'] );

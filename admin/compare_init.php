@@ -133,15 +133,12 @@ add_action('wp_ajax_nopriv_woocp_clear_compare', array('\A3Rev\WCCompare\Hook_Fi
 
 // AJAX get compare feature fields for variations of product
 add_action('wp_ajax_woocp_get_variation_compare', array('\A3Rev\WCCompare\MetaBox', 'woocp_get_variation_compare') );
-add_action('wp_ajax_nopriv_woocp_get_variation_compare', array('\A3Rev\WCCompare\MetaBox', 'woocp_get_variation_compare') );
 
 // AJAX get compare feature fields for variation when change compare category
 add_action('wp_ajax_woocp_variation_get_fields', array('\A3Rev\WCCompare\MetaBox', 'woocp_variation_get_fields') );
-add_action('wp_ajax_nopriv_woocp_variation_get_fields', array('\A3Rev\WCCompare\MetaBox', 'woocp_variation_get_fields') );
 
 // AJAX get compare feature fields for product when change compare category
 add_action('wp_ajax_woocp_product_get_fields', array('\A3Rev\WCCompare\MetaBox', 'woocp_product_get_fields') );
-add_action('wp_ajax_nopriv_woocp_product_get_fields', array('\A3Rev\WCCompare\MetaBox', 'woocp_product_get_fields') );
 
 // AJAX update orders for compare fields in dashboard
 add_action('wp_ajax_woocp_update_orders', array('\A3Rev\WCCompare\Admin\Fields', 'woocp_update_orders') );

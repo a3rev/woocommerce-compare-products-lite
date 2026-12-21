@@ -142,6 +142,7 @@ class Categories_Fields
 			$order = " ORDER BY {$order} ";
 		if (trim($limit) != '')
 			$limit = " LIMIT {$limit} ";
+		$cat_id = absint( $cat_id );
 		$result = $wpdb->get_col("SELECT DISTINCT cf.field_id FROM {$table_name} AS cf INNER JOIN {$table_fields} AS f ON(cf.field_id=f.id) WHERE cat_id='$cat_id' {$where} {$order} {$limit}");
 		return $result;
 	}

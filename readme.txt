@@ -3,7 +3,7 @@ Contributors: a3rev, nguyencongtuan
 Tags: WooCommerce, WooCommerce Plugins, WooCommerce compare products, compare products plugin, compare products
 Requires at least: 6.0
 Tested up to: 7.2
-Stable tag: 3.3.2
+Stable tag: 3.3.3
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -99,6 +99,15 @@ You can use this plugin when you have installed the WooCommerce plugin.
 
 
 == Changelog ==
+
+= 3.3.3 - 2026/12/21 =
+* This maintenance release has security hardening improvements
+* Security - Tightened permission checks on product comparison and product edit requests
+* Security - Tightened input checks on compare categories and compare features
+* Security - Improved output escaping of compare feature values, product names and the Compare button block
+* Tweak - Embedded frames (iframe) are no longer shown in compare feature values
+* Fix - A checkbox or multi select feature with no value saved no longer stops the product page from loading
+* Fix - The page links under a feature search now keep the search word
 
 = 3.3.2 - 2026/12/10 =
 * Fix - WordPress 7.2: the a3 menu icon in the admin sidebar now lines up with its label instead of sitting too high

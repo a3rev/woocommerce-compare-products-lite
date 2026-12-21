@@ -9,6 +9,7 @@
  * get_variations()
  * get_variation_name()
  * get_product_url()
+ * is_viewable_product()
  * check_product_activate_compare()
  * check_product_have_cat()
  * add_product_to_compare_list()
@@ -75,7 +76,7 @@ class Functions
 		$terms = wp_get_object_terms( $product_id, 'product_type', array('fields' => 'names') );
 
 		// If it is variable product
-		if (sanitize_title($terms[0]) == 'variable') {
+		if (sanitize_title($terms[0] ?? '') == 'variable') {
 			$attributes = (array) maybe_unserialize( get_post_meta($product_id, '_product_attributes', true) );
 
 			// See if any are set
@@ -106,7 +107,7 @@ class Functions
 			}
 		}
 		// If it is grouped product
-		elseif (sanitize_title($terms[0]) == 'grouped') {
+		elseif (sanitize_title($terms[0] ?? '') == 'grouped') {
 			$args = array(
 				'post_type' => 'product',
 				'post_status' => array('publish'),
@@ -181,6 +182,23 @@ class Functions
 	}
 
 	/**
+	 * check the current visitor may view the product or variation, and the parent of a variation
+	 */
+	public static function is_viewable_product( $product_id ) {
+		if ( ! wc_get_product( $product_id ) ) return false;
+
+		$post_ids = array( $product_id );
+		if ( 'product_variation' === get_post_type( $product_id ) ) $post_ids[] = wp_get_post_parent_id( $product_id );
+
+		foreach ( $post_ids as $post_id ) {
+			if ( ! is_post_status_viewable( get_post_status( $post_id ) ) && ! current_user_can( 'read_post', $post_id ) ) return false;
+			if ( post_password_required( $post_id ) ) return false;
+		}
+
+		return true;
+	}
+
+	/**
 	 * check product or variation is deactivated or activated
 	 */
 	public static function check_product_activate_compare($product_id) {
@@ -195,7 +213,7 @@ class Functions
 	 * Check product that is assigned the compare category for it
 	 */
 	public static function check_product_have_cat( $product_id ) {
-		$compare_category = get_post_meta( $product_id, '_woo_compare_category', true );
+		$compare_category = absint( get_post_meta( $product_id, '_woo_compare_category', true ) );
 		if ($compare_category > 0 && Data\Categories::get_count("id='".$compare_category."'") > 0) {
 			$compare_fields = Data\Categories_Fields::get_fieldid_results($compare_category);
 			if (is_array($compare_fields) && count($compare_fields)>0) {
@@ -216,6 +234,7 @@ class Functions
 		if (count($product_list) < 1 && self::check_product_activate_compare($product_id) && self::check_product_have_cat($product_id)) {
 			$product_list = array($product_id);
 		}
+		$product_list = array_filter( $product_list, array( __CLASS__, 'is_viewable_product' ) );
 		
 		if (is_array($product_list) && count($product_list) > 0) {
 			$current_compare_list = isset($_COOKIE['woo_compare_list']) 
@@ -255,7 +274,7 @@ class Functions
 		$return_compare_list = array();
 		if (is_array($current_compare_list) && count($current_compare_list) > 0) {
 			foreach ($current_compare_list as $product_id) {
-				if (self::check_product_activate_compare($product_id)) {
+				if (self::is_viewable_product($product_id) && self::check_product_activate_compare($product_id)) {
 					$return_compare_list[] = (int)$product_id;
 				}
 			}
@@ -274,7 +293,7 @@ class Functions
 		$return_compare_list = array();
 		if (is_array($current_compare_list) && count($current_compare_list) > 0) {
 			foreach ($current_compare_list as $product_id) {
-				if (self::check_product_activate_compare($product_id)) {
+				if (self::is_viewable_product($product_id) && self::check_product_activate_compare($product_id)) {
 					$return_compare_list[] = (int)$product_id;
 				}
 			}
@@ -426,7 +445,7 @@ class Functions
 			$html .= '</div></th>';
 			$i = 0;
 			foreach ($compare_list as $product_id) {
-				$product_cat = get_post_meta( $product_id, '_woo_compare_category', true );
+				$product_cat = absint( get_post_meta( $product_id, '_woo_compare_category', true ) );
 				$products_fields[$product_id] = Data\Categories_Fields::get_fieldid_results($product_cat);
 				if ($product_cat > 0) {
 					$product_cats[] = $product_cat;
@@ -462,7 +481,7 @@ class Functions
 				$products_prices[$product_id] = $product_price;
 				$image_src = self::get_post_thumbnail($product_id, 220, 180, 'compare_product_image');
 				if (trim($image_src) == '') {
-					$image_src = '<img class="compare_product_image" alt="'.$product_name.'" src="'. wc_placeholder_img_src() .'" />';
+					$image_src = '<img class="compare_product_image" alt="'.esc_attr( wp_strip_all_tags( $product_name ) ).'" src="'. wc_placeholder_img_src() .'" />';
 				}
 				$html .= '<td class="first_row column_'.$i.'"><div class="td-spacer"><div class="woo_compare_popup_remove_product_container"><a class="woo_compare_popup_remove_product" rel="'.$product_id.'" style="cursor:pointer;">Remove <img src="'.$woo_compare_basket_icon.'" border=0 /></a></div>';
 				$html .= '<div class="compare_image_container">'.$image_src.'</div>';
@@ -486,7 +505,7 @@ class Functions
 						endswitch;
 						$html .= '<div class="compare_add_cart">';
 						if ( $current_product->is_type( 'external' ) ) {
-							$html .= sprintf('<a href="%s" rel="nofollow" class="button add_to_cart_button %s product_type_%s %s" target="_blank">%s</a>', $cart_url, $add_to_cart_button_class, $class, $custom_class, $add_to_cart_text_external);
+							$html .= sprintf('<a href="%s" rel="nofollow" class="button add_to_cart_button %s product_type_%s %s" target="_blank">%s</a>', $cart_url, $add_to_cart_button_class, $class, $custom_class, esc_html( $add_to_cart_text_external ));
 						} else {
 							$html .= sprintf('<a href="%s" data-product_id="%s" class="button add_to_cart_button %s product_type_%s %s" target="_blank">%s</a>', $cart_url, $product_id, $add_to_cart_button_class, $class, $custom_class, $add_to_cart_text);
 						}
@@ -514,12 +533,14 @@ class Functions
 						$empty_text_class = '';
 						if (in_array($field_data->id, $products_fields[$product_id])) {
 							$field_value = get_post_meta( $product_id, '_woo_compare_'.$field_data->field_key, true );
-							if (is_serialized($field_value)) $field_value = maybe_unserialize($field_value);
+							if (is_serialized($field_value)) $field_value = @unserialize( trim( $field_value ), array( 'allowed_classes' => false ) );
+							if ( is_object( $field_value ) ) $field_value = '';
 							if (is_array($field_value) && count($field_value) > 0) $field_value = implode(', ', $field_value);
-							elseif (is_array($field_value) && count($field_value) < 0) $field_value = '';
+							elseif (is_array($field_value) && count($field_value) < 1) $field_value = '';
 						}else {
 							$field_value = '';
 						}
+						$field_value = wp_kses_post( $field_value );
 						if ($field_value == '') {
 							$empty_cell_class = 'empty_cell';
 							$empty_text_class = 'empty_text';

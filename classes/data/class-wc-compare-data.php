@@ -101,7 +101,7 @@ class Data
 		$field_name = strip_tags( wp_unslash( $args['field_name'] ) );
 		$field_type = strip_tags( wp_unslash( $args['field_type'] ) );
 		$default_value = strip_tags( wp_unslash( $args['default_value'] ) );
-		$field_unit = strip_tags( wp_unslash( $args['field_unit'] ), '<sup>' );
+		$field_unit = wp_kses( wp_unslash( $args['field_unit'] ), array( 'sup' => array() ) );
 		$field_description = '';
 		$field_order = self::get_maximum_order();
 		$field_order++;
@@ -148,7 +148,7 @@ class Data
 		$field_name = strip_tags( wp_unslash( $args['field_name'] ) );
 		$field_type = strip_tags( wp_unslash( $args['field_type'] ) );
 		$default_value = strip_tags( wp_unslash( $args['default_value'] ) );
-		$field_unit = strip_tags( wp_unslash( $args['field_unit'] ), '<sup>' );
+		$field_unit = wp_kses( wp_unslash( $args['field_unit'] ), array( 'sup' => array() ) );
 		$field_description = '';
 		$query = $wpdb->update(
 			$table_name,
