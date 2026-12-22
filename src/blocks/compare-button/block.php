@@ -25,7 +25,7 @@ function render_block_a3_wc_compare_button( $attributes, $content, $block ) {
 
 	$container_classes = '';
 	$container_classes .= isset( $attributes['width'] ) ? ' has-custom-width wp-block-button__width-' . $attributes['width'] : '';
-	$container_classes .= isset( $attributes['textAlign'] ) ? ' has-text-align-' . $attributes['textAlign'] : '';
+	$container_classes .= isset( $attributes['textAlign'] ) ? ' has-text-align-' . esc_attr( $attributes['textAlign'] ) : '';
 	$container_classes .= is_product() ? ' is_single_view' : ' is_grid_view';
     
     $classes = 'wp-block-button__link wp-element-button woo_bt_compare_this';
@@ -33,7 +33,7 @@ function render_block_a3_wc_compare_button( $attributes, $content, $block ) {
 
     $btText = ! empty( $attributes['content'] ) ? wp_kses_post( $attributes['content'] ) : __( 'Compare This*' );
 
-    $buttonOutput = '<div class="wp-block-button wp-block-compare-button '.$container_classes.'"><a href="#" onclick="event.preventDefault();" '.$wrapper_attributes.' id="woo_bt_compare_this_'.$product_id.'" data-product-id="'.$product_id.'" rel="nofollow">'.$btText.'</a>%s</div>';
+    $buttonOutput = str_replace( '%', '%%', '<div class="wp-block-button wp-block-compare-button '.$container_classes.'"><a href="#" onclick="event.preventDefault();" '.$wrapper_attributes.' id="woo_bt_compare_this_'.$product_id.'" data-product-id="'.$product_id.'" rel="nofollow">'.$btText.'</a>' ).'%s</div>';
 
     $output = \A3Rev\WCCompare\Hook_Filter::add_compare_button( $product_id, $buttonOutput );
 

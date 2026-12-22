@@ -266,7 +266,7 @@ class Fields
                         <td><?php echo $un_i; ?></td>
                         <td><?php echo stripslashes($field_data->field_name); ?></td>
                         <td align="right"><?php echo self::$default_types[$field_data->field_type]['name']; ?></td>
-                        <td align="right"><a href="admin.php?page=woo-compare-features&act=field-edit&field_id=<?php echo $field_data->id; ?>" class="c_field_edit" title="<?php _e('Edit', 'woocommerce-compare-products' ) ?>" ><?php _e('Edit', 'woocommerce-compare-products' ) ?></a> | <a href="<?php echo esc_url( wp_nonce_url( 'admin.php?page=woo-compare-features&act=field-delete&field_id='.$field_data->id, 'woocp-manage-features' ) ); ?>" class="c_field_delete" onclick="javascript:return confirmation('<?php _e('Are you sure you want to delete', 'woocommerce-compare-products' ) ; ?> #<?php echo htmlspecialchars($field_data->field_name); ?>');" title="<?php _e('Delete', 'woocommerce-compare-products' ) ?>" ><?php _e('Delete', 'woocommerce-compare-products' ) ?></a></td>
+                        <td align="right"><a href="admin.php?page=woo-compare-features&act=field-edit&field_id=<?php echo $field_data->id; ?>" class="c_field_edit" title="<?php _e('Edit', 'woocommerce-compare-products' ) ?>" ><?php _e('Edit', 'woocommerce-compare-products' ) ?></a> | <a href="<?php echo esc_url( wp_nonce_url( 'admin.php?page=woo-compare-features&act=field-delete&field_id='.$field_data->id, 'woocp-manage-features' ) ); ?>" class="c_field_delete" onclick="javascript:return confirmation('<?php _e('Are you sure you want to delete', 'woocommerce-compare-products' ) ; ?> #<?php echo esc_js( htmlspecialchars( html_entity_decode( $field_data->field_name, ENT_QUOTES ), ENT_QUOTES ) ); ?>');" title="<?php _e('Delete', 'woocommerce-compare-products' ) ?>" ><?php _e('Delete', 'woocommerce-compare-products' ) ?></a></td>
                 	</tr>
                  <?php } ?>
                 </tbody>
@@ -296,7 +296,7 @@ class Fields
               <th width="25" style="white-space: nowrap;"><span class="c_field_name">&nbsp;</span></th>
               <th><strong><?php echo stripslashes($cat->category_name) ;?></strong> :</th>
               <th width="90"></th>
-              <th width="100" style="text-align:right; font-size:12px;white-space: nowrap;"><a href="admin.php?page=woo-compare-features&act=cat-edit&category_id=<?php echo $cat->id; ?>" class="c_field_edit" title="<?php _e('Edit', 'woocommerce-compare-products' ) ?>"><?php _e('Edit', 'woocommerce-compare-products' ) ?></a> | <a href="<?php echo esc_url( wp_nonce_url( 'admin.php?page=woo-compare-features&act=cat-delete&category_id='.$cat->id, 'woocp-manage-features' ) ); ?>" title="<?php _e('Delete', 'woocommerce-compare-products' ) ?>" class="c_field_delete" onclick="javascript:return confirmation('<?php _e('Are you sure you want to delete', 'woocommerce-compare-products' ) ; ?> #<?php echo htmlspecialchars($cat->category_name); ?>');"><?php _e('Delete', 'woocommerce-compare-products' ) ?></a><?php if (is_array($compare_fields) && count($compare_fields)>0) { ?> | <span class="c_openclose_table c_close_table" id="expand_<?php echo $cat->id; ?>">&nbsp;</span><?php }else {?> | <span class="c_openclose_none">&nbsp;</span><?php }?></th>
+              <th width="100" style="text-align:right; font-size:12px;white-space: nowrap;"><a href="admin.php?page=woo-compare-features&act=cat-edit&category_id=<?php echo $cat->id; ?>" class="c_field_edit" title="<?php _e('Edit', 'woocommerce-compare-products' ) ?>"><?php _e('Edit', 'woocommerce-compare-products' ) ?></a> | <a href="<?php echo esc_url( wp_nonce_url( 'admin.php?page=woo-compare-features&act=cat-delete&category_id='.$cat->id, 'woocp-manage-features' ) ); ?>" title="<?php _e('Delete', 'woocommerce-compare-products' ) ?>" class="c_field_delete" onclick="javascript:return confirmation('<?php _e('Are you sure you want to delete', 'woocommerce-compare-products' ) ; ?> #<?php echo esc_js( htmlspecialchars( html_entity_decode( $cat->category_name, ENT_QUOTES ), ENT_QUOTES ) ); ?>');"><?php _e('Delete', 'woocommerce-compare-products' ) ?></a><?php if (is_array($compare_fields) && count($compare_fields)>0) { ?> | <span class="c_openclose_table c_close_table" id="expand_<?php echo $cat->id; ?>">&nbsp;</span><?php }else {?> | <span class="c_openclose_none">&nbsp;</span><?php }?></th>
             </tr>
             </thead>
             <tbody class="expand_<?php echo $cat->id; ?>">
@@ -310,7 +310,7 @@ class Fields
                 	<td><span class="compare_sort"><?php echo $i; ?></span>.</td>
                     <td><div class="c_field_name"><?php echo stripslashes($field_data->field_name); ?></div></td>
                     <td align="right"><?php echo self::$default_types[$field_data->field_type]['name']; ?></td>
-                    <td align="right"><a href="admin.php?page=woo-compare-features&act=field-edit&field_id=<?php echo $field_data->id; ?>" class="c_field_edit" title="<?php _e('Edit', 'woocommerce-compare-products' ) ?>" ><?php _e('Edit', 'woocommerce-compare-products' ) ?></a> | <a href="<?php echo esc_url( wp_nonce_url( 'admin.php?page=woo-compare-features&act=field-delete&field_id='.$field_data->id.'&cat_id='.$cat->id, 'woocp-manage-features' ) ); ?>" class="c_field_delete" onclick="javascript:return confirmation('<?php _e('Are you sure you want to remove', 'woocommerce-compare-products' ) ; ?> #<?php echo htmlspecialchars($field_data->field_name); ?> <?php _e('from', 'woocommerce-compare-products' ) ; ?> #<?php echo htmlspecialchars($cat->category_name); ?>');" title="<?php _e('Remove', 'woocommerce-compare-products' ) ?>" ><?php _e('Remove', 'woocommerce-compare-products' ) ?></a></td>
+                    <td align="right"><a href="admin.php?page=woo-compare-features&act=field-edit&field_id=<?php echo $field_data->id; ?>" class="c_field_edit" title="<?php _e('Edit', 'woocommerce-compare-products' ) ?>" ><?php _e('Edit', 'woocommerce-compare-products' ) ?></a> | <a href="<?php echo esc_url( wp_nonce_url( 'admin.php?page=woo-compare-features&act=field-delete&field_id='.$field_data->id.'&cat_id='.$cat->id, 'woocp-manage-features' ) ); ?>" class="c_field_delete" onclick="javascript:return confirmation('<?php _e('Are you sure you want to remove', 'woocommerce-compare-products' ) ; ?> #<?php echo esc_js( htmlspecialchars( html_entity_decode( $field_data->field_name, ENT_QUOTES ), ENT_QUOTES ) ); ?> <?php _e('from', 'woocommerce-compare-products' ) ; ?> #<?php echo esc_js( htmlspecialchars( html_entity_decode( $cat->category_name, ENT_QUOTES ), ENT_QUOTES ) ); ?>');" title="<?php _e('Remove', 'woocommerce-compare-products' ) ?>" ><?php _e('Remove', 'woocommerce-compare-products' ) ?></a></td>
                 </tr>
                 <?php
 					}
@@ -422,15 +422,14 @@ class Fields
 		if (isset($_REQUEST['s_feature'])) {
 			$p = 1;
 			$rows = 25;
-			if (isset($_REQUEST['pp'])) $p = sanitize_text_field( $_REQUEST['pp'] );
-			if (isset($_REQUEST['rows'])) $rows = sanitize_text_field( $_REQUEST['rows'] );
+			if (isset($_REQUEST['pp'])) $p = max( 1, absint( $_REQUEST['pp'] ) );
+			if (isset($_REQUEST['rows'])) $rows = absint( $_REQUEST['rows'] );
 			$start = ($p - 1 ) * $rows;
 			$end = $start+$rows;
 			$div = 5;
 			$keyword = sanitize_text_field($_REQUEST['s_feature']);
 			
-			// fixed for 4.1.2
-			$link = esc_url( add_query_arg(array('pp' => '', 'rows' => $rows, 's_feature' => $keyword ) ) );
+			$link = admin_url( 'admin.php?page=woo-compare-features&rows=' . $rows . '&s_feature=' . rawurlencode( $keyword ) );
 			
 			$character = 'latin1';
 			if ( $wpdb->has_cap( 'collation' ) )
@@ -466,7 +465,7 @@ class Fields
                 	<tr>
                         <td><?php echo stripslashes($field_data->field_name); ?></td>
                         <td align="right"><?php echo self::$default_types[$field_data->field_type]['name']; ?></td>
-                        <td align="right"><a href="admin.php?page=woo-compare-features&act=field-edit&field_id=<?php echo $field_data->id; ?>" class="c_field_edit" title="<?php _e('Edit', 'woocommerce-compare-products' ) ?>" ><?php _e('Edit', 'woocommerce-compare-products' ) ?></a> | <a href="<?php echo esc_url( wp_nonce_url( 'admin.php?page=woo-compare-features&act=field-delete&field_id='.$field_data->id, 'woocp-manage-features' ) ); ?>" class="c_field_delete" onclick="javascript:return confirmation('<?php _e('Are you sure you want to delete', 'woocommerce-compare-products' ) ; ?> #<?php echo htmlspecialchars($field_data->field_name); ?>');" title="<?php _e('Delete', 'woocommerce-compare-products' ) ?>" ><?php _e('Delete', 'woocommerce-compare-products' ) ?></a></td>
+                        <td align="right"><a href="admin.php?page=woo-compare-features&act=field-edit&field_id=<?php echo $field_data->id; ?>" class="c_field_edit" title="<?php _e('Edit', 'woocommerce-compare-products' ) ?>" ><?php _e('Edit', 'woocommerce-compare-products' ) ?></a> | <a href="<?php echo esc_url( wp_nonce_url( 'admin.php?page=woo-compare-features&act=field-delete&field_id='.$field_data->id, 'woocp-manage-features' ) ); ?>" class="c_field_delete" onclick="javascript:return confirmation('<?php _e('Are you sure you want to delete', 'woocommerce-compare-products' ) ; ?> #<?php echo esc_js( htmlspecialchars( html_entity_decode( $field_data->field_name, ENT_QUOTES ), ENT_QUOTES ) ); ?>');" title="<?php _e('Delete', 'woocommerce-compare-products' ) ?>" ><?php _e('Delete', 'woocommerce-compare-products' ) ?></a></td>
                 	</tr>
                  <?php } ?>
                 </tbody>

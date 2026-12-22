@@ -1,5 +1,16 @@
 *** Compare Products for WooCommerce Changelog ***
 
+= 3.3.3 - 2026/12/22 =
+* This maintenance release has security hardening improvements plus compatibility with WordPress 7.2 and WooCommerce 11.4
+* Security - Tightened permission checks on product comparison and product edit requests
+* Security - Tightened input checks on compare categories and compare features
+* Security - Improved output escaping of compare feature values, product names and the Compare button block
+* Tweak - Embedded frames (iframe) are no longer shown in compare feature values
+* Fix - A checkbox or multi select feature with no value saved no longer stops the product page from loading
+* Fix - The page links under a feature search now keep the search word
+* Tweak - Tested for compatibility with WordPress 7.2
+* Tweak - Tested for compatibility with WooCommerce 11.4
+
 = 3.3.2 - 2026/12/10 =
 * Fix - WordPress 7.2: the a3 menu icon in the admin sidebar now lines up with its label instead of sitting too high
 * Tweak - The admin menu stylesheet now loads with the plugin version, so browsers fetch the updated file after each update

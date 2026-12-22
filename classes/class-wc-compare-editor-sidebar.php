@@ -7,6 +7,7 @@ class EditorSidebar {
 
 	public static function init() {
 		add_action( 'init', array( __CLASS__, 'register_meta_fields' ) );
+		add_filter( 'sanitize_post_meta__woo_compare_category', 'absint' );
 		add_action( 'enqueue_block_editor_assets', array( __CLASS__, 'enqueue_sidebar_assets' ) );
 		add_action( 'updated_post_meta', array( __CLASS__, 'sync_category_name' ), 10, 4 );
 		add_action( 'added_post_meta', array( __CLASS__, 'sync_category_name' ), 10, 4 );
@@ -130,7 +131,7 @@ class EditorSidebar {
 							'key'     => $field->field_key,
 							'name'    => stripslashes( $field->field_name ),
 							'type'    => $field->field_type,
-							'unit'    => trim( stripslashes( $field->field_unit ) ),
+							'unit'    => trim( wp_specialchars_decode( stripslashes( $field->field_unit ) ) ),
 							'options' => $options,
 						);
 					}

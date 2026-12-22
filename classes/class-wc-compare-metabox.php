@@ -34,6 +34,9 @@ class MetaBox
 
 	public static function woocp_product_get_fields() {
 		check_ajax_referer( 'woocp-product-compare', 'security' );
+		if ( ! current_user_can( 'edit_products' ) ) {
+			wp_die( -1, 403 );
+		}
 		$cat_id = absint( $_REQUEST['cat_id'] );
 		$post_id = absint( $_REQUEST['post_id'] );
 		self::woo_show_field_of_cat($post_id, $cat_id);
@@ -109,6 +112,7 @@ class MetaBox
 	}
 
 	public static function woo_show_field_of_cat($post_id=0, $cat_id=0) {
+		$cat_id = absint( $cat_id );
 		if ($cat_id > 0 && Data\Categories::get_count("id='".$cat_id."'") > 0) {
 ?>
     	<style>
@@ -139,13 +143,13 @@ class MetaBox
 					$field_value = get_post_meta( $post_id, '_woo_compare_'.$field_data->field_key, true );
 					switch ($field_data->field_type) {
 					case "text-area":
-						echo '<textarea style="width:400px" name="_woo_compare_'.$field_data->field_key.'" id="'.$field_data->field_key.'">'.$field_value.'</textarea>';
+						echo '<textarea style="width:400px" name="_woo_compare_'.$field_data->field_key.'" id="'.$field_data->field_key.'">'.esc_html( $field_value ).'</textarea>';
 						break;
 
 					case "checkbox":
 						$default_value = nl2br($field_data->default_value);
 						$field_option = explode('<br />', $default_value);
-						if (is_serialized($field_value)) $field_value = maybe_unserialize($field_value);
+						if (is_serialized($field_value)) $field_value = @unserialize( trim( $field_value ), array( 'allowed_classes' => false ) );
 						if (!is_array($field_value)) $field_value = array();
 						if (is_array($field_option) && count($field_option) > 0) {
 							foreach ($field_option as $option_value) {
@@ -195,7 +199,7 @@ class MetaBox
 					case "multi-select":
 						$default_value = nl2br($field_data->default_value);
 						$field_option = explode('<br />', $default_value);
-						if (is_serialized($field_value)) $field_value = maybe_unserialize($field_value);
+						if (is_serialized($field_value)) $field_value = @unserialize( trim( $field_value ), array( 'allowed_classes' => false ) );
 						if (!is_array($field_value)) $field_value = array();
 						echo '<select multiple="multiple" name="_woo_compare_'.$field_data->field_key.'[]" id="'.$field_data->field_key.'" style="width:400px">';
 						if (is_array($field_option) && count($field_option) > 0) {
@@ -264,6 +268,7 @@ class MetaBox
 	}
 
 	public static function woo_variation_show_field_of_cat($post_id=0, $cat_id=0) {
+		$cat_id = absint( $cat_id );
 		if ($cat_id > 0 && Data\Categories::get_count("id='".$cat_id."'") > 0) {
 ?>
     	<style>
@@ -289,13 +294,13 @@ class MetaBox
 					$field_value = get_post_meta( $post_id, '_woo_compare_'.$field_data->field_key, true );
 					switch ($field_data->field_type) {
 					case "text-area":
-						echo '<textarea style="width:400px" name="variable_woo_compare_'.$field_data->field_key.'['.$post_id.']" id="'.$field_data->field_key.'_'.$post_id.'">'.$field_value.'</textarea>';
+						echo '<textarea style="width:400px" name="variable_woo_compare_'.$field_data->field_key.'['.$post_id.']" id="'.$field_data->field_key.'_'.$post_id.'">'.esc_html( $field_value ).'</textarea>';
 						break;
 
 					case "checkbox":
 						$default_value = nl2br($field_data->default_value);
 						$field_option = explode('<br />', $default_value);
-						if (is_serialized($field_value)) $field_value = maybe_unserialize($field_value);
+						if (is_serialized($field_value)) $field_value = @unserialize( trim( $field_value ), array( 'allowed_classes' => false ) );
 						if (!is_array($field_value)) $field_value = array();
 						if (is_array($field_option) && count($field_option) > 0) {
 							foreach ($field_option as $option_value) {
@@ -345,7 +350,7 @@ class MetaBox
 					case "multi-select":
 						$default_value = nl2br($field_data->default_value);
 						$field_option = explode('<br />', $default_value);
-						if (is_serialized($field_value)) $field_value = maybe_unserialize($field_value);
+						if (is_serialized($field_value)) $field_value = @unserialize( trim( $field_value ), array( 'allowed_classes' => false ) );
 						if (!is_array($field_value)) $field_value = array();
 						echo '<select multiple="multiple" name="variable_woo_compare_'.$field_data->field_key.'['.$post_id.'][]" id="'.$field_data->field_key.'_'.$post_id.'" style="width:400px">';
 						if (is_array($field_option) && count($field_option) > 0) {
@@ -384,6 +389,9 @@ class MetaBox
 
 	public static function woocp_get_variation_compare() {
 		check_ajax_referer( 'woocp-variable-compare', 'security' );
+		if ( ! current_user_can( 'edit_products' ) ) {
+			wp_die( -1, 403 );
+		}
 		$variation_id = absint( $_REQUEST['variation_id'] );
 		echo self::woo_variations_compare_feature_box($variation_id);
 		die();
@@ -391,6 +399,9 @@ class MetaBox
 
 	public static function woocp_variation_get_fields() {
 		check_ajax_referer( 'woocp-variable-compare', 'security' );
+		if ( ! current_user_can( 'edit_products' ) ) {
+			wp_die( -1, 403 );
+		}
 		$cat_id = absint( $_REQUEST['cat_id'] );
 		$post_id = absint( $_REQUEST['post_id'] );
 		self::woo_variation_show_field_of_cat($post_id, $cat_id);
@@ -460,10 +471,7 @@ class MetaBox
 				$category_data = Data\Categories::get_row($compare_category);
 				if ( $category_data != NULL ) update_post_meta($post_id, '_woo_compare_category_name', stripslashes($category_data->category_name));
 			} else {
-				$compare_category = get_post_meta( $post_id, '_woo_compare_category', true );
-				if ( empty( $compare_category ) ) {
-					$compare_category = 0;
-				}
+				$compare_category = absint( get_post_meta( $post_id, '_woo_compare_category', true ) );
 			}
 
 			$compare_fields = Data\Categories_Fields::get_results("cat_id='".$compare_category."'", 'cf.field_order ASC');
