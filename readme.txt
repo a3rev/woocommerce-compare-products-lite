@@ -100,7 +100,7 @@ You can use this plugin when you have installed the WooCommerce plugin.
 
 == Changelog ==
 
-= 3.3.3 - 2026/12/21 =
+= 3.3.3 - 2026/12/22 =
 * This maintenance release has security hardening improvements
 * Security - Tightened permission checks on product comparison and product edit requests
 * Security - Tightened input checks on compare categories and compare features
